@@ -1,72 +1,109 @@
-# how to fix integrity check
+# How to Fix Play Integrity on a Rooted Samsung Phone
 
-> **⚠️ IMPORTANT:**
-> This method is accurate as of this repository's latest update. If more than six months have passed since the last update, please verify with an AI assistant or online forums to ensure this method still works.
-> additinaly this method uses magisk 31.1 if you want to use a later version you can or use this method and then update in the magisk app(this way might give you some trouble with updateing) or try to find anoter method online
+This guide walks you through passing Google's **Play Integrity** checks (Basic, Device, and Strong) on a rooted phone so banking apps, Google Wallet, and other restricted apps work normally.
 
-## Requirements:
-Before you begin, ensure your phone meets the following criteria:
-* **a samsung phone**
-*(note: i did this way only with a52 and a32 but it should work with any samsung phone or android)*
+> **Important:**
+> - **Stay up to date:** This guide is accurate as of its latest update. If more than 6 months have passed, double-check online or with an AI assistant to make sure Google has not changed how Play Integrity works.
+> - **Magisk version:** This guide uses **Magisk v31.1**. Newer versions should also work, though updating Magisk after finishing this setup might cause trouble 
 
-* **rooted phone with magisk 31.1**
-*(note: if its not use this tutorial that i made [samsungRooting](https://github.com/galofilip/samsungRooting) and root it, the tutorial tells to install magisk 30.7 i suggest installing it then updating but installing the latest version **should** work)*\
-\
-*(if you have magisk but not 31.1 just update through the app)*
+---
 
-----------------------------------------------------------------------
+## Requirements
 
+- **A Samsung phone** (tested on the Galaxy A52s and A32; should also work on most other Samsung and Android phones).
+- **Root access with Magisk v31.1:**
+  - If your phone is not rooted yet, follow my [Samsung Rooting Guide](https://github.com/galofilip/samsungRooting). That guide installs Magisk v30.7—once finished, simply open the Magisk app and update it to **v31.1** (or the latest version).
+  - If you already have an older version of Magisk installed, open the Magisk app and tap **Update** next to Magisk.
+- **A Windows PC and a USB cable** (used in Step 4 to run an automatic setup script).
 
-## 1. download modules
-go to these links and press the zip file mentioned in each link
-* **Zygisk** - [zygisk-Assistant v2.1.4](https://github.com/snake-4/Zygisk-Assistant/releases) - file name: Zygisk-Assistant-v2.1.4-1013f8a-release.zip
+---
 
-* **Play Integrity Fix** - [Play Integrity Fix [INJECT] inject-s v4.9](https://github.com/KOWX712/PlayIntegrityFix/releases) - file name: layIntegrityFix_v4.9-inject-s.zip
+## Step 1: Download the Modules (On Your Phone)
 
-* **TrickyStore** - [Tricky-Store 1.4.1](https://github.com/5ec1cff/TrickyStore/releases) - file name: Tricky-Store-v1.4.1-245-72b2e84-release.zip
+Open each link below on your phone and download the exact `.zip` file listed:
 
-* **TrickyBox** - [TrickBox V1](https://github.com/GueRapii/TrickBox/releases) - file name: TrickyBox.zip
+1. **Zygisk Assistant** — [Download page](https://github.com/snake-4/Zygisk-Assistant/releases)
+   - File: `Zygisk-Assistant-v2.1.4-1013f8a-release.zip`
+2. **Play Integrity Fix [INJECT]** — [Download page](https://github.com/KOWX712/PlayIntegrityFix/releases)
+   - File: `PlayIntegrityFix_v4.9-inject-s.zip`
+3. **TrickyStore** — [Download page](https://github.com/5ec1cff/TrickyStore/releases)
+   - File: `Tricky-Store-v1.4.1-245-72b2e84-release.zip`
+4. **TrickyBox** — [Download page](https://github.com/GueRapii/TrickBox/releases)
+   - File: `TrickyBox.zip`
 
-*(optinal, install only if things dosnt work to help you debug)* * **KsuWebUI** - [KsuWebUIStandalone v1.0-59](https://github.com/KOWX712/KsuWebUIStandalone/releases) - file name: KsuWebUI-v1.0-59-release.apk
+### Optional Download (Only Needed for Troubleshooting)
 
-> **⚠️ WARNING:** 
-> please do not open or flash any of these now, it will be done later
+5. **KsuWebUI Standalone** — [Releases page](https://github.com/KOWX712/KsuWebUIStandalone/releases)
+   - File: `KsuWebUI-v1.0-59-release.apk`
+   - *What it is:* A normal Android app (not a Magisk module) that opens a visual settings menu for Play Integrity Fix directly on your phone. You do **not** need this for normal setup—and skipping it helps keep root hidden from strict banking apps—so only download and install it if things fail and you want to troubleshoot on your phone without a PC.
 
-## 2. setting up before flashing
-Open Magisk → Settings: enable Zygisk, leave Enforce DenyList OFF, and open Configure DenyList to check your banking/target apps (do not add Google Play Services or Play Store).
+> **Warning:** Only download these files for now. Do **not** open or install any of them yet.
 
-then reboot
+---
 
-## 3. Flash the Core Modules
-1. Go to Magisk → Modules → Install from storage and flash:
-* Zygisk Assistant
-* Play Integrity Fix [INJECT]
-* and TrickyStore
-2. then reboot
+## Step 2: Configure Magisk Settings
 
-## 4. configoration
-> **⚠️ IMPORTANT:**
-> this works only on windows, if you have something else try to use ai or something else to convert this to your pc's os
+1. Open the **Magisk** app and tap the **Settings** gear icon in the top-right corner.
+2. Turn **ON** **Zygisk**.
+3. Make sure **Enforce DenyList** is turned **OFF**.
+4. Tap **Configure DenyList**, then check the boxes next to your banking apps and any other apps that block rooted phones.
+   - *Important: Do **not** select Google Play Services or Google Play Store.*
+5. Restart your phone.
 
-1. open your pc
-2. connect your phone with a cable to your pc and make sure that in the notification you see one that says "USB for file transfer" if not press on it and choose that
-3. go to this link in your pc [confMod](https://github.com/galofilip/phoneIntegrity/releases) -  and press these files: configModules.ps1, RunConfMod.bat
+---
 
-4. go to your folder explorer and run RunConfMod.bat, this file configers the modules and their file and if it finds commen errors fixs them and writes it
+## Step 3: Install the Core Modules
 
-> **⚠️ WARNING:** 
-> its not liklly but if it shows errors try to use the info it gives and the internet or ai to fix the error
+1. Open the **Magisk** app and go to the **Modules** tab at the bottom.
+2. Tap **Install from storage** and flash these three files one by one:
+   - `Zygisk-Assistant-v2.1.4-1013f8a-release.zip`
+   - `PlayIntegrityFix_v4.9-inject-s.zip`
+   - `Tricky-Store-v1.4.1-245-72b2e84-release.zip`
+3. Tap **Reboot** to restart your phone.
 
-## 5. finishing touches
-1. Flash TrickyBox.zip in Magisk if it asks you to press the Volume buttons press Volume Up (Yes). this will enable 12-hour automatic keybox checks. now reboot
+---
 
-> **⚠️ IMPORTANT:**
-> the TrickyBox wont show in the Magisk → modules after the restart, its fine
+## Step 4: Run the Automatic Setup Script (On Your Windows PC)
 
-2. now go to the google play store enter a google account and install Play Integrity API Checker after it installed tap CHECK once to confirm all three verdicts are green, if so you have sucssesfully passed play integrity check with a rooted phone
+> **Note:** The automatic script below is built for **Windows**. If you use Mac or Linux, you can ask an AI assistant to convert the `.ps1` script for your operating system.
 
-## what to do if things doesnt work
-if you don't get the 3 green ✅ do this:
-1. do Magisk → modules tap the action button in Tricky store, wait 1-2 minets then try to check again
+1. On your phone, make sure **USB Debugging** is turned on:
+   - Open **Settings → Developer options** and enable **USB debugging**.
+2. Connect your phone to your Windows PC with a USB cable.
+   - Check your phone's notifications—if it shows a USB notification, tap it and select **Transferring files** (or **File transfer**).
+3. On your PC, go to the [phoneIntegrity Releases](https://github.com/galofilip/phoneIntegrity/releases) page and download both of these files(just press them):
+   - `configModules.ps1`
+   - `RunConfMod.bat`
+4. Open the donwloads folder in Windows File Explorer and double-click on **`RunConfMod.bat`**.
+5. Watch your phone screen and approve any permission popups that appear:
+   - Tap **Allow** on the *Allow USB debugging?* prompt.
+6. The script will automatically configure your modules, check for common mistakes, and fix them. Wait until it displays **`SUCCESS`**.
 
-2. if that dosnt work tap the action button in Play Integrity Fix[INJECT], wait 1-2 minets then try to check again. that **should** work
+> **Warning:** If the script reports an error that it could not fix automatically, copy the error message shown in the window and search online or ask an AI assistant for help before continuing.
+
+---
+
+## Step 5: Enable Automatic Updates & Test
+
+1. On your phone, open **Magisk → Modules → Install from storage** and flash **`TrickyBox.zip`**.
+2. During installation, the screen will ask if you want to enable automatic updates using your volume buttons. Press **Volume Up (Yes)** to enable automatic 12-hour checks, then tap **Reboot**.
+   - *Note: If TrickyBox does not appear in your Magisk Modules list after restarting, that is normal.*
+3. Wait about **30–60 seconds** after unlocking your phone, then open the **Google Play Store** and sign in to your Google account.
+4. Search for and install **Play Integrity API Checker**.
+5. Open **Play Integrity API Checker** and tap **CHECK** once.
+   - If all three checks (**Basic**, **Device**, and **Strong**) turn green, your phone is passing Play Integrity.
+
+---
+
+## Troubleshooting (If All 3 Checks Are Not Green)
+
+Public integrity keys and device fingerprints expire every few weeks. If one or more checks fail now or stop working in the future, try these steps in order:
+
+1. **Refresh the keybox:**
+   - Open **Magisk → Modules**, find **TrickyBox** (if listed), and tap its **Action** button. Wait 1–2 minutes and tap **CHECK** again in Play Integrity API Checker.
+2. **Refresh the device fingerprint:**
+   - Open **Magisk → Modules**, find **Play Integrity Fix [INJECT]**, and tap its **Action** button.
+   - Connect your phone to your PC and run **`RunConfMod.bat`** again (this ensures `spoofProvider` stays turned off after the fingerprint refresh).
+   - Wait 1–2 minutes and test again.
+3. **Run the PC diagnostic:**
+   - Double-click **`RunConfMod.bat`** on your Windows PC anytime things break—it will check your setup and automatically repair common configuration issues.
