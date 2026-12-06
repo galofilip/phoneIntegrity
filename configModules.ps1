@@ -86,8 +86,8 @@ if [ ! -d "$TS_MOD" ]; then
   echo "ISSUE|TS_MOD_MISSING|TrickyStore module folder is missing ($TS_MOD)"
 else
   [ -f "$TS_MOD/disable" ] && echo "ISSUE|TS_DISABLED|TrickyStore module is disabled in Magisk"
-  if grep -q "^banner=" "$TS_MOD/module.prop" 2>/dev/null || [ -L "$TS_MOD/action.sh" ] || [ -L "$TS_MOD/banner.png" ] || [ -L "$TS_MOD/webroot" ]; then
-    echo "ISSUE|TS_TAMPERED|TrickyStore module files were modified (triggers verify1 tamper check)"
+  if [ -L "$TS_MOD/action.sh" ] || [ -L "$TS_MOD/banner.png" ] || [ -L "$TS_MOD/webroot" ]; then
+    echo "ISSUE|TS_TAMPERED|TrickyStore module files were modified by an addon (triggers verify1 tamper check)"
   fi
 fi
 
@@ -232,6 +232,8 @@ SNAP="/data/local/tmp/pif_autofix_snap"
 
 if [ -f "$SNAP/pif.prop" ]; then
   cp -a "$SNAP/pif.prop" /data/adb/pif.prop
+else
+  rm -f /data/adb/pif.prop
 fi
 
 for f in keybox.xml target.txt security_patch.txt; do
@@ -287,7 +289,28 @@ Save-Snapshot
 $codes = $initial.Issues | ForEach-Object { $_.Code } | Select-Object -Unique
 $attemptedFixes = [System.Collections.Generic.List[object]]::new()
 
-# 1. Refresh keybox first (before target.txt / security_patch.txt cleanup, in case TrickyBox overwrites them)
+# 1. Fetch initial pif.prop if missing
+if ($codes -contains "PIF_MISSING") {
+    $pifFetchOut = (Invoke-AdbRoot @'
+if [ -f /data/adb/modules/playintegrityfix/action.sh ]; then
+  sh /data/adb/modules/playintegrityfix/action.sh >/dev/null 2>&1
+  echo "PIF_FETCHED=1"
+else
+  echo "PIF_FETCHED=0"
+fi
+'@) -join "`n"
+    $fixDesc = if ($pifFetchOut -match "PIF_FETCHED=1") {
+        "Ran Play Integrity Fix action.sh to download initial /data/adb/pif.prop"
+    } else {
+        "Checked for /data/adb/modules/playintegrityfix/action.sh (not found)"
+    }
+    $attemptedFixes.Add([PSCustomObject]@{
+        Problem = ($initial.Issues | Where-Object { $_.Code -eq "PIF_MISSING" }).Message
+        Fix     = $fixDesc
+    })
+}
+
+# 2. Refresh keybox (before target.txt / security_patch.txt cleanup, in case TrickyBox overwrites them)
 if ($codes -contains "KB_MISSING" -or $codes -contains "KB_FORMAT" -or $codes -contains "KB_CERT_INVALID") {
     $kbOut = (Invoke-AdbRoot @'
 TB_ACT=""
@@ -317,7 +340,7 @@ fi
     $attemptedFixes.Add([PSCustomObject]@{ Problem = $kbProblems; Fix = $method })
 }
 
-# 2. Fix TrickyStore disabled / tampered state
+# 3. Fix TrickyStore disabled / tampered state
 if ($codes -contains "TS_DISABLED") {
     Invoke-AdbRoot "rm -f /data/adb/modules/tricky_store/disable" | Out-Null
     $attemptedFixes.Add([PSCustomObject]@{
@@ -332,32 +355,39 @@ TS_MOD="/data/adb/modules/tricky_store"
 for link in action.sh banner.png webroot; do
   [ -L "$TS_MOD/$link" ] && rm -f "$TS_MOD/$link"
 done
-sed -i '/^banner=/d' "$TS_MOD/module.prop"
 chmod 644 "$TS_MOD/module.prop"
 '@ | Out-Null
     $attemptedFixes.Add([PSCustomObject]@{
         Problem = ($initial.Issues | Where-Object { $_.Code -eq "TS_TAMPERED" }).Message
-        Fix     = "Removed addon symlinks and stripped 'banner=' from tricky_store/module.prop"
+        Fix     = "Removed addon symlinks from /data/adb/modules/tricky_store/"
     })
 }
 
-# 3. Fix PIF spoofProvider=false
-if ($codes -contains "PIF_SPOOF_PROVIDER") {
-    Invoke-AdbRoot @'
+# 4. Fix PIF spoofProvider=false (always re-check in case pif.prop was just fetched in step 1)
+$spFixOut = (Invoke-AdbRoot @'
 PIF="/data/adb/pif.prop"
-if grep -q "^spoofProvider=" "$PIF" 2>/dev/null; then
-  sed -i 's/^spoofProvider=.*/spoofProvider=false/' "$PIF"
+if [ -f "$PIF" ] && ! grep -q "^spoofProvider=false" "$PIF" 2>/dev/null; then
+  if grep -q "^spoofProvider=" "$PIF" 2>/dev/null; then
+    sed -i 's/^spoofProvider=.*/spoofProvider=false/' "$PIF"
+  else
+    echo "spoofProvider=false" >> "$PIF"
+  fi
+  echo "SP_CHANGED=1"
 else
-  echo "spoofProvider=false" >> "$PIF"
+  echo "SP_CHANGED=0"
 fi
-'@ | Out-Null
+'@) -join "`n"
+
+if (($codes -contains "PIF_SPOOF_PROVIDER") -or ($spFixOut -match "SP_CHANGED=1")) {
+    $spProb = ($initial.Issues | Where-Object { $_.Code -eq "PIF_SPOOF_PROVIDER" }).Message
+    if (-not $spProb) { $spProb = "spoofProvider defaulted to true in newly fetched /data/adb/pif.prop" }
     $attemptedFixes.Add([PSCustomObject]@{
-        Problem = ($initial.Issues | Where-Object { $_.Code -eq "PIF_SPOOF_PROVIDER" }).Message
+        Problem = $spProb
         Fix     = "Set spoofProvider=false in /data/adb/pif.prop"
     })
 }
 
-# 4. Fix target.txt (always re-check in case TrickyBox rewrote it in step 1)
+# 5. Fix target.txt (always re-check in case TrickyBox rewrote it in step 2)
 $targetFixOut = (Invoke-AdbRoot @'
 TS_DIR="/data/adb/tricky_store"
 mkdir -p "$TS_DIR"
@@ -385,11 +415,11 @@ if (($codes -contains "TARGET_MISSING" -or $codes -contains "TARGET_BANG" -or $c
     if (-not $tProb) { $tProb = "target.txt was modified during keybox update" }
     $attemptedFixes.Add([PSCustomObject]@{
         Problem = $tProb
-        Fix     = "Cleaned '!' flags and ensured com.google.android.gms, com.android.vending, and com.google.android.gsf are in target.txt"
+        Fix     = "Cleaned '!' flags and ensured com.google.android.gms, com.android.vending, and com.android.gsf are in target.txt"
     })
 }
 
-# 5. Fix security_patch.txt mismatch (always re-check in case TrickyBox overwrote it in step 1)
+# 6. Fix security_patch.txt mismatch (always re-check in case pif.prop or keybox was updated)
 $patchFixOut = (Invoke-AdbRoot @'
 PIF="/data/adb/pif.prop"
 TS_DIR="/data/adb/tricky_store"
@@ -405,14 +435,14 @@ fi
 
 if (($codes -contains "PATCH_MISMATCH") -or ($patchFixOut -match "PATCH_CHANGED=1")) {
     $pProb = ($initial.Issues | Where-Object { $_.Code -eq "PATCH_MISMATCH" }).Message
-    if (-not $pProb) { $pProb = "security_patch.txt drifted from pif.prop during keybox update" }
+    if (-not $pProb) { $pProb = "security_patch.txt did not match pif.prop SECURITY_PATCH" }
     $attemptedFixes.Add([PSCustomObject]@{
         Problem = $pProb
         Fix     = "Synced /data/adb/tricky_store/security_patch.txt with SECURITY_PATCH in /data/adb/pif.prop"
     })
 }
 
-# 6. Fix keybox.xml permissions
+# 7. Fix keybox.xml permissions
 if ($codes -contains "KB_PERM") {
     Invoke-AdbRoot "[ -f /data/adb/tricky_store/keybox.xml ] && chmod 644 /data/adb/tricky_store/keybox.xml" | Out-Null
     $attemptedFixes.Add([PSCustomObject]@{
@@ -421,7 +451,7 @@ if ($codes -contains "KB_PERM") {
     })
 }
 
-# 7. Start TrickyStore daemon if not injected into keystore2
+# 8. Start TrickyStore daemon if not injected into keystore2
 if ($codes -contains "TS_NOT_INJECTED" -or $codes -contains "TS_TAMPERED" -or $codes -contains "TS_DISABLED") {
     Invoke-AdbRoot @'
 KPID=$(pidof keystore2)

@@ -59,6 +59,10 @@ Open each link below on your phone and download the exact `.zip` file listed:
    - `Zygisk-Assistant-v2.1.4-1013f8a-release.zip`
    - `PlayIntegrityFix_v4.9-inject-s.zip`
    - `Tricky-Store-v1.4.1-245-72b2e84-release.zip`
+   - `TrickyBox.zip`
+> **Note 1:** During installation of TrickyBox.zip, the screen will ask if you want to enable automatic updates using your volume buttons. Press **Volume Up (Yes)** to enable automatic 12-hour checks.\
+> **Note 2:** If TrickyBox does not appear in your Magisk Modules list after restarting, that is normal.
+
 3. Tap **Reboot** to restart your phone.
 
 ---
@@ -84,13 +88,11 @@ Open each link below on your phone and download the exact `.zip` file listed:
 ---
 
 ## Step 5: Enable Automatic Updates & Test
+1. Wait about **30–60 seconds** after unlocking your phone, then open the **Google Play Store** and sign in to your Google account.
 
-1. On your phone, open **Magisk → Modules → Install from storage** and flash **`TrickyBox.zip`**.
-2. During installation, the screen will ask if you want to enable automatic updates using your volume buttons. Press **Volume Up (Yes)** to enable automatic 12-hour checks, then tap **Reboot**.
-   - *Note: If TrickyBox does not appear in your Magisk Modules list after restarting, that is normal.*
-3. Wait about **30–60 seconds** after unlocking your phone, then open the **Google Play Store** and sign in to your Google account.
-4. Search for and install **Play Integrity API Checker**.
-5. Open **Play Integrity API Checker** and tap **CHECK** once.
+2. Search for and install **Play Integrity API Checker**.
+
+3. Open **Play Integrity API Checker** and tap **CHECK** once.
    - If all three checks (**Basic**, **Device**, and **Strong**) turn green, your phone is passing Play Integrity.
 
 ---
