@@ -50,9 +50,9 @@ then reboot
 
 1. open your pc
 2. connect your phone with a cable to your pc and make sure that in the notification you see one that says "USB for file transfer" if not press on it and choose that
-3. install this on your pc [confMod](https://github.com/galofilip/phoneIntegrity/releases) - file name: modConf-v1.0.zip
-// make sure this file name and url are right
-4. go to your folder explorer extract the new folder in downloads and then run RunConfMod.bat, this file configers the modules and their file and if it finds commen errors fixs them and writes it
+3. go to this link in your pc [confMod](https://github.com/galofilip/phoneIntegrity/releases) -  and press these files: configModules.ps1, RunConfMod.bat
+
+4. go to your folder explorer and run RunConfMod.bat, this file configers the modules and their file and if it finds commen errors fixs them and writes it
 
 > **⚠️ WARNING:** 
 > its not liklly but if it shows errors try to use the info it gives and the internet or ai to fix the error
