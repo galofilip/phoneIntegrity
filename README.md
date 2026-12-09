@@ -10,7 +10,9 @@ This guide walks you through passing Google's **Play Integrity** checks (Basic, 
 
 ## Requirements
 
-- **A Samsung phone** (tested on the Galaxy A52s and A32; should also work on most other Samsung and Android phones).
+- **A Samsung phone**
+> **Important:**
+> this works perfectly on Samsung Galaxy A52 and i am trying to make this work on Galaxy A32(currently it only gets basic integrity on A32) but hopefully(as it should) it will work on other Samsung and other androids
 - **Root access with Magisk v31.1:**
   - If your phone is not rooted yet, follow my [Samsung Rooting Guide](https://github.com/galofilip/samsungRooting). That guide installs Magisk v30.7—once finished, simply open the Magisk app and update it to **v31.1** (or the latest version).
   - If you already have an older version of Magisk installed, open the Magisk app and tap **Update** next to Magisk.
@@ -43,19 +45,20 @@ Open each link below on your phone and download the exact `.zip` file listed:
 
 ## Step 2: Configure Magisk Settings
 
-1. Open the **Magisk** app and tap the **Settings** gear icon in the top-right corner.
+1. Open the **Magisk** app and tap the **Settings** gear icon in the tabs bar.
 2. Turn **ON** **Zygisk**.
 3. Make sure **Enforce DenyList** is turned **OFF**.
 4. Tap **Configure DenyList**, then check the boxes next to your banking apps and any other apps that block rooted phones.
    - *Important: Do **not** select Google Play Services or Google Play Store.*
-5. Restart your phone.
+5. return to the **Magisk** app tap the **superuser** tab and allow **shell**.
+6. Restart your phone.
 
 ---
 
 ## Step 3: Install the Core Modules
 
 1. Open the **Magisk** app and go to the **Modules** tab at the bottom.
-2. Tap **Install from storage** and flash these three files one by one:
+2. Tap **Install from storage** and flash these 4 files one by one:
    - `Zygisk-Assistant-v2.1.4-1013f8a-release.zip`
    - `PlayIntegrityFix_v4.9-inject-s.zip`
    - `Tricky-Store-v1.4.1-245-72b2e84-release.zip`
